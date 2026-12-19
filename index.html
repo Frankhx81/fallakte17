@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d100e">
+<title>Ermittlungszentrale · FA-17</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="crt"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="blink">●</span> ERMITTLUNGSZENTRALE <span class="dim">/ AKTE FA-17</span></div>
+    <button id="sound" class="ghost small" aria-label="Ton an oder aus">TON: AUS</button>
+  </header>
+
+  <section id="boot" class="screen">
+    <pre id="bootlog"></pre>
+  </section>
+
+  <section id="terminal" class="screen" hidden>
+    <div class="progress" aria-label="Fortschritt">
+      <div class="steps" id="steps"></div>
+      <div class="bar"><div id="barfill"></div></div>
+      <div class="dim small" id="stagelabel"></div>
+    </div>
+    <article id="content" class="doc"></article>
+    <form id="codeform" autocomplete="off">
+      <label for="code" class="dim small">ZUGANGSCODE EINGEBEN</label>
+      <div class="inputrow">
+        <span class="prompt">&gt;</span>
+        <input id="code" name="code" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="_ _ _ _ _ _">
+        <button type="submit" id="go">PRÜFEN</button>
+      </div>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="finale" hidden></section>
+
+  <footer class="foot">
+    <span class="dim">Ermittlungszentrale v1.7 · Spielstand wird auf diesem Gerät gespeichert</span>
+    <button id="reset" class="ghost small">Spielstand zurücksetzen</button>
+  </footer>
+</main>
+<canvas id="confetti"></canvas>
+<script src="assets/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
