@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const D = window.FA17;
-  const KEY = "fa17-state-v1";
-  const NAMES = ["Kreuzworträtsel", "Nachricht", "Fotobeweise", "Aussagen", "Raster", "Letzte Akte"];
+  const KEY = "fa17-state-v2";
+  const NAMES = ["Kreuzworträtsel", "Nachricht", "Fotobeweise", "Bildforensik", "Raster", "Letzte Akte"];
   const $ = (s) => document.querySelector(s);
   let S = load();
   let audio = null;
@@ -78,7 +78,7 @@
       if (used.includes(i)) { b.classList.add("used"); $(`#h${cur}-${i}`).hidden = false; }
       b.disabled = i > 0 && !used.includes(i - 1) && !used.includes(i);
     });
-    $("#code").value = ""; $("#code").placeholder = cur === 3 ? "_ _ _ _" : "_ _ _ _ _ _";
+    $("#code").value = ""; $("#code").placeholder = cur === 1 ? "_ _ _ _ _ _ _ _ 17" : cur === 3 ? "_ _ _ _" : "Kennwort";
     $("#code").inputMode = cur === 3 ? "numeric" : "text";
   }
 
@@ -118,10 +118,13 @@
   function msg(t, cls) { const m = $("#msg"); m.textContent = t; m.className = cls || ""; }
   const DENY = ["ZUGRIFF VERWEIGERT. Code ungültig.", "ZUGRIFF VERWEIGERT. Prüfe deine Lösung noch einmal.", "FEHLER 403 – dieser Code öffnet nichts. Vielleicht hilft ein Hinweis?"];
   let fails = 0;
+  let submitting = false;
 
   async function submit(ev) {
     ev.preventDefault();
-    const cur = S.solved.length + 1; if (cur > 6) return;
+    const cur = S.solved.length + 1; if (cur > 6 || submitting) return;
+    submitting = true; $("#go").disabled = true;
+    try {
     const v = norm($("#code").value);
     if (!v) { msg("Bitte einen Code eingeben.", "err"); return; }
     const hv = hex(await sha("FA17-check|" + v));
@@ -129,7 +132,8 @@
     if (idx === cur - 1) {
       S.solved.push(v); save(); fails = 0;
       msg(`✔ ZUGANG GEWÄHRT – Sicherheitsstufe ${cur} überwunden.`, "ok"); sfx.ok();
-      setTimeout(() => { msg(""); render(true); }, 900);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      msg(""); await render(true);
       return;
     }
     sfx.err();
@@ -137,6 +141,8 @@
     if (idx >= 0 && idx < cur - 1) msg("Dieser Code wurde bereits verwendet. Gesucht ist der Code der aktuellen Sicherheitsstufe.", "err");
     else if (idx > cur - 1) msg("Erstaunlich … dieser Code gehört zu einer späteren Stufe. Löse zuerst die aktuelle.", "err");
     else msg(DENY[Math.min(fails++, DENY.length - 1)], "err");
+    } catch (e) { msg("Technischer Fehler: " + e.message, "err"); console.error(e); }
+    finally { submitting = false; $("#go").disabled = false; }
   }
 
   document.addEventListener("click", (e) => {
@@ -151,7 +157,7 @@
   // ---------- Boot ----------
   async function boot() {
     const log = $("#boot pre") || $("#bootlog");
-    const lines = ["ERMITTLUNGSZENTRALE – SYSTEMSTART", "Speicher prüfen ........... OK", "Archivserver verbinden .... OK", "Akte FA-17 suchen ......... GEFUNDEN", "Status .................... GESPERRT", "", "Ermittler erkannt: FINN", ""];
+    const lines = ["ERMITTLUNGSZENTRALE – SYSTEMSTART", "Speicher prüfen ........... OK", "Archivserver verbinden .... OK", "Akte FA-17 suchen ......... GEFUNDEN", "Status .................... GESPERRT", "", "Ermittlerzugang: BEREIT", ""];
     for (const l of lines) {
       for (const ch of l) { log.textContent += ch; if (Math.random() < 0.3) sfx.key(); await new Promise((r) => setTimeout(r, 14)); }
       log.textContent += "\n"; await new Promise((r) => setTimeout(r, 120));
@@ -178,3 +184,4 @@
   });
   start().catch((e) => { msg("Technischer Fehler: " + e.message, "err"); console.error(e); });
 })();
+
